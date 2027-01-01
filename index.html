@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solcino meme coin casino</title>
+<meta name="claude:search" content="Solcino, a demo Sol casino for Solana meme coins. Each visitor gets a demo account with 50 practice SOL, picks a graduated coin above $40K market cap, calls it up or down, and sells back or holds. Has a markets board, a practice SOL, USDC and BNB converter, a 25 practice SOL vault and a monthly draw. A banner says new year, new era for meme coins, with real trading coming soon, and counts down to New Year 2027. Black, purple and blue with vault artwork. Also an options simulator or paper trading game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Solana colours: black ground, purple and blue fields, light violet for what the vault pays. Same palette in both themes. */
+:root{--bg:#07060f;--up:#130f26;--line:#3a3068;--ink:#fff;--soft:#c6c2e2;--blue:#4f7dff;--vio:#b78aff;--gain:#45cfff;--loss:#ff86cf;--field:linear-gradient(100deg,#8a35f0,#2c5ff0)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;line-height:1.05;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:17px;margin:0;font-weight:600}
+p{margin:0;max-width:66ch}small,.sm{font-size:14px;color:var(--soft)}a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px "Inter Tight",Inter,sans-serif;text-decoration:none}
+nav{display:flex;gap:4px 20px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--soft);padding:10px 0}nav a:hover{color:var(--ink)}
+.bal{margin-left:auto;text-align:right;line-height:1.3}.bal b{font-size:18px}
+@media(max-width:1080px){nav{order:2;width:100%;column-gap:18px;font-size:15px}nav a{padding:6px 0}}
+.demo{font:600 13px Inter,sans-serif;border:1px solid var(--vio);color:var(--vio);border-radius:6px;padding:2px 8px}
+#soon{background:var(--field);color:#fff;padding:18px max(4vw,16px)}
+#soon .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 40px}
+#soon h2{font-size:clamp(24px,3vw,34px);font-weight:500}.pts{margin:10px 0 0;padding-left:1.2em}.pts li{margin:4px 0;padding-left:2px}.pts li::marker{color:var(--vio)}#soon .pts li::marker,#rules .pts li::marker{color:#fff}#soon .pts{font-size:15px}
+#clock{display:flex;gap:18px;margin:0}#clock[hidden]{display:none}#clock div{display:flex;flex-direction:column-reverse;text-align:center}
+#clock dt{font-size:13px}#clock dd{margin:0;min-width:1.25em;font:300 clamp(38px,5vw,56px)/1 "Inter Tight",Inter,sans-serif}
+#nyl{font-size:14px;margin:0 0 4px!important}
+</style>
+<header>
+  <a class="brand" href="#hero"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#b78aff"/><circle cx="16" cy="16" r="12.5" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6.5 6.59"/><circle cx="16" cy="16" r="8.5" fill="#07060f"/><path d="M12.5 19l3.5-7 3.5 7z" fill="#b78aff"/></svg>Solcino <span class="demo">Demo</span></a>
+  <nav aria-label="Sections"><a href="#markets">Markets</a><a href="#trade">Trade</a><a href="#trades">Your trades</a><a href="#wallet">Wallet</a><a href="#vault">Casino vault</a><a href="#draw">Monthly draw</a><a href="#rules">Rules</a></nav>
+  <div class="bal"><small>Demo account <span id="who"></span></small><br><b id="bal">50.000 SOL</b></div>
+</header>
+<section id="soon" aria-labelledby="soonh"><div class="in">
+  <div><h2 id="soonh">New year, new era for meme coins</h2><ul class="pts"><li><b>Real trading with SOL is coming soon</b></li><li>This is a demo with practice SOL</li><li>No real money moves</li><li>Real trading has no launch date yet</li></ul></div>
+  <div role="timer" aria-labelledby="nyl"><p id="nyl">Countdown to New Year 2027, midnight Eastern</p>
+    <dl id="clock"><div><dt>hours</dt><dd id="nh">--</dd></div><div><dt>minutes</dt><dd id="nm">--</dd></div><div><dt>seconds</dt><dd id="ns">--</dd></div></dl></div>
+</div></section>
+<script>
+{
+// New Year 2027 in New York: midnight Eastern is 05:00 UTC
+const NY=Date.UTC(2027,0,1,5),g=i=>document.getElementById(i),two=n=>String(n).padStart(2,'0');let timer=0;
+const tick=()=>{const s=Math.ceil((NY-Date.now())/1e3);
+  if(s<=0){g('nyl').textContent='Happy New Year 2027!';g('nyl').style.fontSize='24px';g('clock').hidden=true;clearInterval(timer);return}
+  g('nh').textContent=two(Math.floor(s/3600));g('nm').textContent=two(Math.floor(s%3600/60));g('ns').textContent=two(s%60)};
+timer=setInterval(tick,1e3);tick();
+}
+</script>
+
+<style>
+#hero{padding-block:clamp(16px,2.4vw,32px)}#hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:20px 48px}
+#hero h1{font-size:clamp(34px,4.6vw,52px)}.lead{margin-top:14px;color:var(--soft)}#art{display:block;width:100%;height:auto}
+.go{display:inline-flex;align-items:center;min-height:52px;margin-top:22px;padding:0 22px;border-radius:8px;background:var(--vio);color:#07060f;font-weight:600;text-decoration:none}.go:hover{background:#cfb0ff}
+#feed{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}#feed i{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}#feed.live i{background:var(--gain)}
+#markets{background:var(--up)}.mtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:16px}#sort{flex-wrap:wrap}#sort button{flex:none;padding:0 clamp(8px,2.4vw,14px)}
+.mrow{display:grid;grid-template-columns:minmax(0,1.4fr) 124px repeat(2,minmax(0,.8fr)) repeat(2,minmax(0,.9fr)) minmax(0,1fr) 84px;gap:12px;align-items:center;padding:12px 10px;border-top:1px solid var(--line)}
+.mrow.h{border:0;padding-block:4px;font-size:14px;color:var(--soft)}.mrow.on{background:#241a4a}.mrow .n{text-align:right}.mrow b,.mrow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow b{font-size:16px}
+.mrow svg{display:block;width:100%;height:40px}.gain{color:var(--gain)}.loss{color:var(--loss)}.mrow button{border-color:var(--vio);padding:0}
+@media(max-width:860px){#hero .in{grid-template-columns:minmax(0,1fr)}#art{max-width:520px;margin:auto}.mrow{grid-template-columns:minmax(0,1fr) 104px 66px 56px;gap:8px;padding-inline:4px}.mrow .x{display:none}.mrow b{font-size:14px}}
+</style>
+<section class="band" id="hero"><div class="in">
+  <div><h1>Solcino, the Sol casino for meme coins</h1><ul class="pts lead"><li>Your demo account starts with 50 practice SOL, no sign-up</li><li>Call graduated meme coins up or down</li><li>The casino vault opens with 25 practice SOL</li><li>We win, the vault grows. You win, your pockets grow</li></ul><a class="go" href="#markets">See the markets</a></div>
+  <svg id="art" viewBox="0 0 640 430" role="img" aria-label="A round casino vault door with stacks of chips, in front of a rising price chart">
+      <defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c59bff"/><stop offset="1" stop-color="#4b6dff"/></linearGradient><linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9945ff"/><stop offset="1" stop-color="#2450d8"/></linearGradient><linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a1c7a"/><stop offset="1" stop-color="#142a78"/></linearGradient><radialGradient id="glow"><stop stop-color="#8a3cff" stop-opacity=".6"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="320" cy="215" rx="320" ry="215" fill="url(#glow)"/><g opacity=".75" transform="translate(36 0)"><path d="M53 228V342" stroke="#3557c9" stroke-width="3"/><rect x="40" y="250" width="26" height="70" rx="3" fill="#3557c9"/><path d="M99 193V317" stroke="#3557c9" stroke-width="3"/><rect x="86" y="215" width="26" height="80" rx="3" fill="#3557c9"/><path d="M145 213V317" stroke="#5a2aa8" stroke-width="3"/><rect x="132" y="235" width="26" height="60" rx="3" fill="#5a2aa8"/><path d="M191 158V297" stroke="#3557c9" stroke-width="3"/><rect x="178" y="180" width="26" height="95" rx="3" fill="#3557c9"/><path d="M237 118V252" stroke="#3557c9" stroke-width="3"/><rect x="224" y="140" width="26" height="90" rx="3" fill="#3557c9"/><path d="M283 143V257" stroke="#5a2aa8" stroke-width="3"/><rect x="270" y="165" width="26" height="70" rx="3" fill="#5a2aa8"/><path d="M329 88V227" stroke="#3557c9" stroke-width="3"/><rect x="316" y="110" width="26" height="95" rx="3" fill="#3557c9"/><path d="M375 58V187" stroke="#3557c9" stroke-width="3"/><rect x="362" y="80" width="26" height="85" rx="3" fill="#3557c9"/><path d="M421 83V202" stroke="#5a2aa8" stroke-width="3"/><rect x="408" y="105" width="26" height="75" rx="3" fill="#5a2aa8"/><path d="M467 33V167" stroke="#3557c9" stroke-width="3"/><rect x="454" y="55" width="26" height="90" rx="3" fill="#3557c9"/><path d="M513 8V137" stroke="#3557c9" stroke-width="3"/><rect x="500" y="30" width="26" height="85" rx="3" fill="#3557c9"/></g>
+      <path d="M0 384H640V430H0z" fill="#0d0a1e"/><ellipse cx="334" cy="388" rx="190" ry="20" fill="#000" opacity=".55"/>
+      <circle cx="320" cy="215" r="174" fill="url(#metal)"/><circle cx="320" cy="215" r="160" fill="url(#door)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(0 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(30 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(60 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(90 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(120 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(150 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(180 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(210 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(240 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(270 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(300 320 215)"/><circle cx="320" cy="62" r="8" fill="#d9ccff" transform="rotate(330 320 215)"/>
+      <circle cx="320" cy="215" r="128" fill="url(#deep)" stroke="#b78aff" stroke-width="3"/><path d="M220 155A117 117 0 0 1 375 112" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+      <path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(0 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(0 320 215)"/><path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(60 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(60 320 215)"/><path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(120 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(120 320 215)"/><path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(180 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(180 320 215)"/><path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(240 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(240 320 215)"/><path d="M320 215V143" stroke="#9d86f5" stroke-width="13" stroke-linecap="round" transform="rotate(300 320 215)"/><circle cx="320" cy="139" r="12" fill="#e6dcff" transform="rotate(300 320 215)"/><circle cx="320" cy="215" r="40" fill="url(#metal)"/><circle cx="320" cy="215" r="27" fill="#0b0820"/><path d="M306 226l14-26 14 26z" fill="#b78aff"/>
+      <ellipse cx="116" cy="404" rx="66" ry="17" fill="#000" opacity=".45"/><path d="M50 379v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M74 392.5v13l18 2.5v-13zM124 395v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="108" cy="379" rx="58" ry="16" fill="#a55cff"/><path d="M50 362v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M74 375.5v13l18 2.5v-13zM124 378v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="108" cy="362" rx="58" ry="16" fill="#a55cff"/><path d="M50 345v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M74 358.5v13l18 2.5v-13zM124 361v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="108" cy="345" rx="58" ry="16" fill="#a55cff"/><path d="M50 328v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M74 341.5v13l18 2.5v-13zM124 344v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="108" cy="328" rx="58" ry="16" fill="#a55cff"/><path d="M50 311v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M74 324.5v13l18 2.5v-13zM124 327v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="108" cy="311" rx="58" ry="16" fill="#a55cff"/><ellipse cx="108" cy="311" rx="40" ry="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/><ellipse cx="230" cy="420" rx="66" ry="17" fill="#000" opacity=".45"/><path d="M164 395v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M188 408.5v13l18 2.5v-13zM238 411v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="222" cy="395" rx="58" ry="16" fill="#4f8bff"/><path d="M164 378v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M188 391.5v13l18 2.5v-13zM238 394v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="222" cy="378" rx="58" ry="16" fill="#4f8bff"/><ellipse cx="222" cy="378" rx="40" ry="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/><ellipse cx="540" cy="404" rx="66" ry="17" fill="#000" opacity=".45"/><path d="M474 379v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M498 392.5v13l18 2.5v-13zM548 395v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="532" cy="379" rx="58" ry="16" fill="#4f8bff"/><path d="M474 362v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M498 375.5v13l18 2.5v-13zM548 378v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="532" cy="362" rx="58" ry="16" fill="#4f8bff"/><path d="M474 345v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M498 358.5v13l18 2.5v-13zM548 361v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="532" cy="345" rx="58" ry="16" fill="#4f8bff"/><path d="M474 328v13a58 16 0 0 0 116 0v-13z" fill="#234fc4"/><path d="M498 341.5v13l18 2.5v-13zM548 344v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="532" cy="328" rx="58" ry="16" fill="#4f8bff"/><ellipse cx="532" cy="328" rx="40" ry="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/><ellipse cx="438" cy="422" rx="66" ry="17" fill="#000" opacity=".45"/><path d="M372 397v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M396 410.5v13l18 2.5v-13zM446 413v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="430" cy="397" rx="58" ry="16" fill="#a55cff"/><path d="M372 380v13a58 16 0 0 0 116 0v-13z" fill="#6a24c9"/><path d="M396 393.5v13l18 2.5v-13zM446 396v13l18-3v-13z" fill="#fff" opacity=".85"/><ellipse cx="430" cy="380" rx="58" ry="16" fill="#a55cff"/><ellipse cx="430" cy="380" rx="40" ry="10.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/>
+    </svg>
+</div></section>
+<section class="band" id="markets"><div class="in">
+  <div class="mtop"><div><h2>Trading center</h2><span id="feed"><i></i><span id="feedt">Connecting to prices</span></span></div>
+    <div class="seg" id="sort" role="group" aria-label="Sort markets"><button type="button" id="s-mc" data-o="mc">Market cap</button><button type="button" id="s-mv" data-o="mv">Biggest move</button><button type="button" id="s-liq" data-o="liq">Liquidity</button></div></div>
+  <ul class="pts" style="margin-bottom:18px"><li>Only coins that graduated from their launchpad</li><li>Only coins above $40K market cap</li><li>Only coins with enough money in the trading pool</li></ul>
+  <div class="mrow h" aria-hidden="true"><span>Coin</span><span class="n">Price</span><span class="n x">1 hour</span><span class="n">24 hours</span><span class="n x">Market cap</span><span class="n x">Liquidity</span><span class="x">Last hour</span><span></span></div>
+  <div id="board"></div>
+</div></section>
+
+<style>
+#trade{padding-top:clamp(20px,2.6vw,36px)}
+#coins{display:flex;gap:8px;overflow-x:auto;padding:18px 5px 14px;margin:0 -5px}#coins button{flex:none}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:stretch}
+.plot{position:relative;background:var(--up);border-radius:14px;padding:20px 20px 12px;display:flex;flex-direction:column}
+.plot .hd{display:flex;align-items:start;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+#px{font-size:clamp(38px,6vw,68px);overflow-wrap:anywhere}
+#chart{width:100%;flex:1;min-height:330px;display:block;margin-top:8px;touch-action:pan-y;border-radius:6px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 9px;font-size:13px;line-height:1.35;display:none;white-space:nowrap}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:0 6px}#ranges button{flex:none;white-space:nowrap;padding:0 14px}
+#ticket{background:var(--up);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+#ticket fieldset{border:0;margin:0;padding:0}#ticket legend,#ticket label{font-size:14px;color:var(--soft);padding:0 0 6px;display:block}
+#strikes button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:7px 4px;font-size:15px}#strikes span{font-size:13px;font-weight:400}
+.amt{display:flex;gap:6px}.amt input{flex:1;width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}.amt button{padding:0 10px}
+#quote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0;font-size:15px}#quote dt{color:var(--soft);white-space:nowrap}#quote dd{margin:0;text-align:right;font-weight:600}#quote .win{font-size:17px;color:var(--vio)}
+#buy{background:var(--vio);border-color:var(--vio);color:#07060f;font-weight:600;min-height:52px;font-size:17px}#buy:hover{background:#cfb0ff}
+#msg{min-height:22px;font-size:14px;color:var(--soft)}
+#add{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#add input{flex:1 1 320px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px;font-size:16px}#addmsg{flex-basis:100%}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}#chart{min-height:300px}}
+@media(max-width:600px){.plot{padding:16px 12px 8px}}
+</style>
+<section class="band" id="trade"><div class="in">
+  <h2>Call it up or down</h2>
+  <div id="coins" role="group" aria-label="Coin"></div>
+  <div class="desk">
+    <div class="plot">
+      <div class="hd"><div><div class="sm" id="cname"></div><div class="big" id="px"></div><div class="sm" id="cstat"></div></div>
+        <div class="seg" id="ranges" role="group" aria-label="Chart range"><button id="r1" data-r="h1">1 hour</button><button id="r24" data-r="h24">24 hours</button></div></div>
+      <svg id="chart" tabindex="0" role="img" aria-label="Price chart"></svg><div id="tip"></div>
+    </div>
+    <form id="ticket">
+      <div class="seg" id="sides" role="group" aria-label="Direction"><button type="button" id="call" data-s="call">Up (call)</button><button type="button" id="put" data-s="put">Down (put)</button></div>
+      <fieldset><legend>Ends in</legend><div class="seg" id="exps"></div></fieldset>
+      <fieldset><legend>Strike</legend><div class="seg" id="strikes"></div></fieldset>
+      <div><label for="stake">Trade size, in practice SOL</label><div class="amt"><input id="stake" inputmode="decimal" autocomplete="off" value="0.02"><button type="button" data-a="0.01">0.01</button><button type="button" data-a="0.05">0.05</button><button type="button" data-a="max">Max</button></div></div>
+      <fieldset><legend>Pay with</legend><div class="seg" id="pays"><button type="button" id="p-sol" data-p="SOL">SOL</button><button type="button" id="p-usdc" data-p="USDC">USDC</button><button type="button" id="p-bnb" data-p="BNB">BNB</button></div><small id="cost" style="display:block;margin-top:6px"></small></fieldset>
+      <dl id="quote"><dt>Most you get back</dt><dd class="win" id="q1"></dd><dt>Break-even price</dt><dd id="q2"></dd><dt>Full payout price</dt><dd id="q3"></dd><dt>Most you can lose</dt><dd id="q4"></dd></dl>
+      <button id="buy" type="submit">Buy</button>
+      <div id="msg" role="status"></div>
+    </form>
+  </div>
+  <form id="add"><input id="ca" autocomplete="off" spellcheck="false" aria-label="Coin contract address" placeholder="Add a Solana coin by contract address"><button>Add coin</button><small id="addmsg" role="status"></small></form>
+</div></section>
+
+<style>
+#trades{background:var(--up)}
+.hd2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;font-size:14px;color:var(--soft);padding:8px 12px 8px 0}td{border-top:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:middle}td:last-child,th:last-child{padding-right:0;text-align:right}
+td button{border-color:var(--vio)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:26px 20px;color:var(--soft)}
+#done{margin-top:34px}#done h3{margin-bottom:6px}
+@media(max-width:900px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td,.stack td:last-child{display:flow-root;border:0;padding:4px 0 4px 8em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--soft)}}
+</style>
+<section class="band" id="trades"><div class="in">
+  <div class="hd2"><h2>Your trades</h2><button id="reset" type="button">New demo account</button></div>
+  <div id="open"></div>
+  <div id="done"></div>
+</div></section>
+
+<style>
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px);margin-top:22px}
+#purse{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#purse li{background:var(--up);border-radius:10px;padding:12px}#purse span,#purse small{display:block;font-size:14px;color:var(--soft)}#purse b{font-size:clamp(17px,2.2vw,24px);font-weight:600}
+#cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}#cash label{font-size:14px;color:var(--soft)}#cash input,#cash select{display:block;width:100%;min-height:44px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:16px Inter,sans-serif}#cash button,#cash p{grid-column:1/-1}#cash button{background:var(--vio);border-color:var(--vio);color:#07060f;font-weight:600}
+.later{background:var(--up);border-radius:14px;padding:20px}.later h3+ul{margin-bottom:18px}
+@media(max-width:800px){.wg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="wallet"><div class="in">
+  <h2>Practice wallet and converter</h2>
+  <div class="wg">
+    <div><ul id="purse"></ul>
+      <form id="cash"><label>Convert<input id="camt" inputmode="decimal" autocomplete="off"></label><label>From<select id="cfrom"><option>SOL</option><option>USDC</option><option>BNB</option></select></label><label>To<select id="cto"><option>SOL</option><option>USDC</option><option>BNB</option></select></label>
+      <p class="sm"><span id="crate"></span> <span id="cout"></span></p><button>Convert practice money</button><p class="sm" id="cmsg" role="status"></p></form></div>
+    <div class="later"><h3>Works in the demo now</h3><ul class="pts"><li>Swap practice SOL, USDC and BNB, with no fee</li><li>In a hurry? Pick USDC or BNB on the trade ticket and it turns into SOL as you buy</li></ul>
+      <h3>Planned for real trading</h3><ul class="pts"><li>Pay with Apple Pay</li><li>Connect a Phantom wallet</li><li>Your own personal wallet address</li><li>USDC straight into SOL, or into BNB for Flap coins</li></ul>
+      <p class="sm">None of the planned ways to pay are switched on. Don’t send real crypto or card details to anyone for this demo.</p></div>
+  </div>
+</div></section>
+
+<style>
+.vg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px clamp(28px,5vw,72px);margin-top:26px}
+#vbig{font-size:clamp(60px,10vw,120px)}
+.bar{display:flex;gap:2px;height:22px;margin:22px 0 8px}.bar i{display:block;border-radius:4px;background:var(--blue)}.bar i:first-child{background:var(--vio)}
+.keys{display:flex;justify-content:space-between;gap:12px;font-size:14px}.keys b{display:block;font-size:18px}.keys span:last-child{text-align:right}
+#log{list-style:none;margin:24px 0 0;padding:0;font-size:15px}#log li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:8px 0}#log b{white-space:nowrap}
+.lad{display:grid;gap:12px;margin:16px 0 30px}.lad div{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:12px}.lad .b{display:flex;align-items:center;gap:10px}.lad .b i{height:22px;border-radius:0 4px 4px 0;background:var(--blue);min-width:4px;flex:none}.lad .now i{background:var(--vio)}.lad .now{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--vio);min-height:44px}
+#what{font-size:17px}
+@media(max-width:800px){.vg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="vault"><div class="in">
+  <h2>The bigger the vault, the bigger a win it can cover</h2>
+  <div class="vg">
+    <div>
+      <div class="big" id="vbig">25.00</div><p class="sm" id="vsub"></p>
+      <div class="bar" aria-hidden="true"><i id="b1"></i><i id="b2"></i></div>
+      <div class="keys"><span><b id="heldv"></b>Set aside for open trades</span><span><b id="freev"></b>Free to back new trades</span></div>
+      <ul id="log"></ul>
+    </div>
+    <div>
+      <h3>Most one trade can be paid, by vault size</h3>
+      <div class="lad" id="lad"></div>
+      <h3><label for="size">Try a vault of <span id="sv"></span></label></h3>
+      <input id="size" type="range" min="0" max="100" value="85">
+      <p id="what"></p>
+      <ul class="pts sm"><li>Traders win more than they pay in: the vault and the limits shrink</li><li>A bigger vault raises the most you can win</li><li>It does not make a win more likely</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#draw{background:var(--up)}
+.dg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px clamp(28px,5vw,72px);margin-top:26px}
+#prize{font-size:clamp(44px,6.4vw,80px);color:var(--vio)}
+#me{margin:18px 0;font-size:18px}#run{background:var(--vio);border-color:var(--vio);color:#07060f;font-weight:600;min-height:52px}
+#won{margin:16px 0 12px;min-height:3.1em}
+.grp{margin-bottom:20px}.grp div{display:grid;grid-template-columns:repeat(auto-fill,minmax(15px,1fr));gap:3px;margin-top:8px}.grp i{aspect-ratio:1;border-radius:3px;background:var(--blue)}.grp.in i{background:var(--vio)}.grp i.me{background:#fff}.grp i.w{outline:3px solid #fff;outline-offset:1px}
+@media(max-width:800px){.dg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="draw"><div class="in">
+  <h2>Every month, the vault goes to one trader who is down</h2>
+  <div class="dg">
+    <div>
+      <div class="big" id="prize"></div><p class="sm" id="when"></p>
+      <p id="me"></p>
+      <button id="run" type="button">Run a practice draw</button>
+      <p id="won" role="status"></p>
+      <ul class="pts sm"><li>You’re in if your finished trades leave you down for the month</li><li>The top 100 traders are left out</li><li>Everyone in the draw has the same chance, and one person wins</li><li>The team then refills the vault to the same amount</li></ul>
+    </div>
+    <div id="field"></div>
+  </div>
+</div></section>
+
+<style>
+#rules{background:var(--field);color:#fff}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 40px;margin-top:26px}.rl h3{margin-bottom:4px}
+footer{padding:26px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+</style>
+<section class="band" id="rules"><div class="in">
+  <h2>How every trade works</h2>
+  <div class="rl">
+    <div><h3>Buying</h3><ul class="pts"><li>The strike is the price the coin has to pass</li><li>Up (call) pays when the coin ends above the strike</li><li>Down (put) pays when it ends below</li><li>What you pay goes into the vault</li></ul></div>
+    <div><h3>Getting paid</h3><ul class="pts"><li>Your full payout is set aside when you buy</li><li>If the vault can’t cover it, it won’t sell you the trade</li><li>Trades settle at the end time, or when you come back if this page was closed</li></ul></div>
+    <div><h3>Selling early</h3><ul class="pts"><li>Sell back any time before the end</li><li>You get the current value, minus 3%</li></ul></div>
+    <div><h3>What you can lose</h3><ul class="pts"><li>You can lose all of what you paid</li><li>You never owe more than that</li><li>Past the strike but short of break-even, you get back less than you paid</li></ul></div>
+    <div><h3>What the house takes</h3><ul class="pts"><li>Prices come from how much the coin has been moving (Black-Scholes)</li><li>The vault adds 8%</li><li>That edge means traders as a group lose a little over time</li></ul></div>
+    <div><h3>Which coins count</h3><ul class="pts"><li>Graduated from their launchpad</li><li>$40K market cap or more</li><li>At least $5K in the trading pool, and at least 8% of the market cap (1% for coins over $1M)</li></ul></div>
+  </div>
+</div></section>
+<footer class="sm"><span>Demo with practice SOL. Real trading is coming soon. No wallet is connected, no real SOL is locked in the vault, and no real SOL moves.</span><span id="src"></span></footer>
+
+<script>
+/*ENGINE*/
+const EDGE=.08,CUT=.03,SEED=25,START=50,YEAR=31536e6,MINCAP=4e4,MINLIQ=5e3,K_STEPS=[0,.3,.6];
+const TIERS=[[5,6],[10,8],[25,10],[50,15],[100,20]];
+const tier=v=>{let m=5;for(const[a,b]of TIERS)if(v>=a-1e-9)m=b;return m};
+const perTrade=v=>v*.1;
+// normal CDF (West 2005), accurate enough to subtract nearby option prices
+function cdf(x){const z=Math.abs(x);let c;if(z>37)c=0;else{const e=Math.exp(-z*z/2);if(z<7.07106781186547){const n=((((((.0352624965998911*z+.700383064443688)*z+6.37396220353165)*z+33.912866078383)*z+112.079291497871)*z+221.213596169931)*z+220.206867912376),d=(((((((.0883883476483184*z+1.75566716318264)*z+16.064177579207)*z+86.7807322029461)*z+296.564248779674)*z+637.333633378831)*z+793.826512519948)*z+440.413735824752);c=e*n/d}else c=e/(z+1/(z+2/(z+3/(z+4/(z+.65)))))/2.506628274631}return x>0?1-c:c}
+function opt(side,S,K,s){const up=side==='call';if(K<=0)return up?S:0;if(s<1e-9)return Math.max(0,up?S-K:K-S);const a=Math.log(S/K)/s+s/2,b=a-s;return up?S*cdf(a)-K*cdf(b):K*cdf(-b)-S*cdf(-a)}
+const spread=(side,S,K,w,s)=>Math.max(0,opt(side,S,K,s)-opt(side,S,side==='call'?K+w:K-w,s));
+const sdev=(vol,ms)=>vol*Math.sqrt(Math.max(0,ms)/YEAR);
+function strikeAt(side,S,vol,ms,i){return S*Math.exp((side==='call'?1:-1)*K_STEPS[i]*sdev(vol,ms))}
+// limits for one coin, side, strike and time: the biggest stake the vault can back now
+function limits(side,S,K,vol,ms,V,held){const s=sdev(vol,ms),d2=Math.log(S/K)/s-s/2,p=cdf(side==='call'?d2:-d2),lo=1.08/(p*(1+EDGE)),cap=Math.max(0,Math.min(perTrade(V),V-held));return{lo,cap,maxStake:Math.floor(cap/lo*1e4)/1e4}}
+function quote(side,S,K,vol,ms,stake,V,held){
+  const L=limits(side,S,K,vol,ms,V,held);if(!(stake>0))return{err:'Enter how much SOL to pay.',L};
+  if(stake<.001)return{err:'The smallest trade is 0.001 SOL.',L};
+  if(stake>L.maxStake+1e-9)return{err:L.maxStake<.001?'The vault has no room for this trade right now.':'The vault can back up to '+L.maxStake+' SOL on this trade.',L};
+  const s=sdev(vol,ms),goal=Math.max(L.lo,Math.min(tier(V),L.cap/stake)),ratio=w=>w/(spread(side,S,K,w,s)*(1+EDGE));
+  let a=S*s*1e-3,b=side==='call'?S*60:K*.9999,w=b;
+  if(ratio(b)>goal){for(let i=0;i<80;i++){w=(a+b)/2;ratio(w)>goal?b=w:a=w}}
+  const n=stake*S/(spread(side,S,K,w,s)*(1+EDGE)),max=n*w/S,d=side==='call'?1:-1;
+  return{K,w,n,max,mult:max/stake,full:K+d*w,even:K+d*stake*S/n,L}}
+const payoff=(p,S)=>p.n*Math.min(p.w,Math.max(0,(S-p.K)*(p.side==='call'?1:-1)))/p.S0;
+const worth=(p,S,now)=>p.n*spread(p.side,S,p.K,p.w,sdev(p.vol,p.exp-now))/p.S0;
+const held=S=>S.pos.reduce((a,p)=>a+p.max,0);
+// yearly volatility from how far the coin has moved lately, with a floor by size
+function volOf(ch,mc){const d=Math.max(Math.abs(ch.h24||0),Math.abs(ch.h6||0)*2,Math.abs(ch.h1||0)*4.9)/100;return Math.min(9,Math.max(mc>1e8?1.5:mc>1e7?2.5:4,d*1.25*19.1))}
+const month=t=>new Date(t).toISOString().slice(0,7); // the draw runs on UTC months
+// graduated = trading in a real pool after leaving its launchpad, not still on the bonding curve
+const REAL=['raydium','orca','meteora'],grad=(id,dex)=>dex==='pumpswap'||REAL.includes(dex)&&/(pump|bonk)$/.test(id);
+const why=c=>!grad(c.id,c.dex)?'hasn’t graduated from a launchpad':!(c.mc>=MINCAP)?'is under $40K market cap':c.liq<Math.max(MINLIQ,c.mc*(c.mc<1e6?.08:.01))?'has too little money in its trading pool':'';
+// practice money converter: S.bal is SOL, no fee
+const PURSE={SOL:'bal',USDC:'usdc',BNB:'bnb'};
+function convert(S,from,to,amt,rate){if(!(amt>0))return{err:'Enter an amount to convert.'};if(from===to)return{err:'Pick two different coins.'};if(!(rate[from]>0&&rate[to]>0))return{err:'No rate right now.'};if(amt>S[PURSE[from]]+1e-9)return{err:'You don’t have that much practice '+from+'.'};const out=amt*rate[from]/rate[to];S[PURSE[from]]=Math.max(0,S[PURSE[from]]-amt);S[PURSE[to]]+=out;return{out}}
+const fresh=()=>({who:'Guest '+(1000+Math.floor(Math.random()*9000)),usdc:0,bnb:0,pl:{m:month(Date.now()),v:0,n:0},draws:[],bal:START,vault:SEED,in:0,out:0,pos:[],done:[],log:[{t:Date.now(),x:'Vault opened',a:SEED}],id:1,coins:{}});
+function note(S,x,a){S.log.unshift({t:Date.now(),x,a});S.log.length=Math.min(S.log.length,40)}
+function buy(S,c,side,q,stake,now,ms){const p={id:S.id++,c:c.id,sym:c.sym,side,S0:c.px,K:q.K,w:q.w,n:q.n,max:q.max,stake,vol:c.vol,t:now,exp:now+ms};S.bal-=stake;S.vault+=stake;S.in+=stake;S.pos.unshift(p);note(S,'Bought '+c.sym+' '+side,stake);return p}
+function close(S,p,amt,px,how){S.pos=S.pos.filter(x=>x!==p);S.bal+=amt;S.vault-=amt;S.out+=amt;S.pl.v+=amt-p.stake;S.pl.n++;S.done.unshift({...p,got:amt,px,how,end:Date.now()});S.done.length=Math.min(S.done.length,30);note(S,(how==='sold'?'Sold back ':'Settled ')+p.sym+' '+p.side,-amt)}
+// 250 sample traders for the practice draw, the same ones all month
+function field(m){let a=[...m].reduce((x,c)=>Math.imul(x^c.charCodeAt(0),16777619)>>>0,2166136261);const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};return Array.from({length:250},(_,i)=>({n:i+1,v:Math.round((Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283185*rnd())*.5-.1)*1e3)/1e3}))}
+// top 100 are out; everyone else who is down gets one equal entry
+function entrants(f,pl){const all=[...f];if(pl.n)all.push({you:1,v:pl.v});all.sort((a,b)=>b.v-a.v);const rest=all.slice(100);return{top:all.slice(0,100),in:rest.filter(x=>x.v<-1e-9),out:rest.filter(x=>x.v>=-1e-9)}}
+// winner takes the whole vault; the team puts the same amount back, so open trades stay covered
+function runDraw(S,f,rnd){const E=entrants(f,S.pl);if(!E.in.length)return null;const w=E.in[Math.floor(rnd*E.in.length)],amt=S.vault,d={t:Date.now(),m:S.pl.m,n:w.n||0,you:!!w.you,v:w.v,amt,of:E.in.length};S.out+=amt;S.in+=amt;if(w.you)S.bal+=amt;note(S,'Monthly draw paid to '+(w.you?'you':'sample trader '+w.n),-amt);note(S,'Team refilled the vault',amt);S.draws.unshift(d);S.draws.length=Math.min(S.draws.length,12);return d}
+/*END*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sol=(x,d=3)=>(Math.abs(x)<5e-7?0:x).toFixed(d)+' SOL',H=36e5;
+const usd=p=>{if(!(p>0))return'$0';if(p>=1)return'$'+p.toLocaleString('en-US',{maximumFractionDigits:p<100?3:0});const d=Math.min(14,3-Math.floor(Math.log10(p)));return'$'+p.toFixed(d)};
+const short=n=>n>=1e9?'$'+(n/1e9).toFixed(1)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+Math.round(n/1e3)+'K';
+const pct=x=>(x>=0?'+':'−')+(Math.abs(x)>=1e3?(Math.abs(x)/1e3).toFixed(1)+'K':Math.abs(x).toFixed(Math.abs(x)<10?1:0))+'%';
+const left=ms=>{const s=Math.max(0,Math.ceil(ms/1e3)),h=s/3600|0,m=(s%3600)/60|0;return h?h+'h '+m+'m':m?m+'m '+(s%60)+'s':s+'s'};
+// Real graduated coins: prices and 30-minute closes from Dec 31, 2026 (DexScreener, GeckoTerminal). Starting point when live prices can't be reached.
+const BASE=[
+["Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk", "USELESS", "USELESS COIN", 0.09672, {"m5": -0.61, "h1": -0.17, "h6": -2.72, "h24": -14.84}, 2535068, 96724032, "1175 1176 1177 1143 1153 1141 1146 1154 1135 1176 1163 1167 1140 1146 1130 1143 1141 1142 1144 1147 1155 1146 1149 1178 1183 1217 1192 1216 1217 1182 1147 1107 1074 1057 1044 1029 1020 1015 1016 1024 1023 1016 1027 1017 1024 1003 1002 1001 1000", "raydium"],
+["9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", "Fartcoin", "Fartcoin", 0.06024, {"m5": 0.05, "h1": 1.33, "h6": -0.31, "h24": -10.34}, 3732550, 60241052, "1099 1104 1134 1136 1119 1120 1122 1136 1142 1141 1143 1129 1110 1107 1094 1094 1074 1076 1069 1074 1057 1056 1049 1061 1055 1069 1062 1056 1045 1021 997 965 985 970 974 978 999 985 997 989 997 992 996 997 996 1000 987 986 1000", "raydium"],
+["5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2", "TROLL", "TROLL", 0.02696, {"m5": -0.47, "h1": 0.65, "h6": 0.11, "h24": -8.03}, 1903251, 26932898, "1089 1141 1138 1117 1121 1136 1122 1119 1116 1127 1108 1112 1098 1024 1035 1035 1038 1047 1044 1042 1044 1053 1054 1063 1059 1062 1080 1072 1073 1080 1077 1064 1038 1042 1021 997 998 991 990 999 1010 1018 1023 1006 1003 1001 994 999 1000", "pumpswap"],
+["5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump", "AgenC", "AgenC", 0.002317, {"m5": -0.09, "h1": 16.05, "h6": 5.96, "h24": -6.57}, 202076, 2315219, "1067 1094 1121 1071 1096 1112 1356 1294 1286 1233 1220 1234 1226 1221 1219 1253 1227 1196 1144 1011 972 950 970 980 1004 1017 996 1005 972 983 982 956 930 915 889 948 946 918 926 923 920 896 922 920 931 880 879 905 1000", "pumpswap"],
+["2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump", "Pnut", "Peanut the Squirrel", 0.002253, {"m5": -0.12, "h1": -2.24, "h6": 2.51, "h24": -23.98}, 561518, 2253336, "1315 1241 1148 1156 1187 1154 1141 1092 1085 1076 1053 1064 1084 1087 1088 1115 1087 1082 1080 1053 1038 1036 998 1016 1040 1056 1038 1009 1023 1015 1012 1016 939 955 922 958 973 1072 1094 1096 1104 1073 1096 1077 1050 1030 1014 996 1000", "raydium"],
+["5C2PmN3aHgiXLysmsWafgQGiy3znLHt1MtAKvgjzpump", "$LEANBOY", "leanboy", 0.0006612, {"m5": -8.84, "h1": -17.02, "h6": 38.76, "h24": 2444}, 62571, 660566, "220 264 403 230 334 568 703 861 588 856 880 1476 1201 1123 929 1029 1264 1386 1000", "pumpswap"],
+["8LfGm2V7n27JRxdNuJsWoWJxHCwtDGZUxU3SU1wpump", "2027", "Live Until 2027", 0.000548, {"m5": 3.81, "h1": 27.26, "h6": -22.38, "h24": -35.25}, 68427, 526709, "1561 1733 1943 1769 2112 1954 1751 1461 1460 1495 1575 1542 1435 1481 1395 1362 1278 1345 1468 1405 1319 1355 1385 1369 1463 1398 1665 1625 1544 1527 1584 1652 1607 1433 1339 1243 1303 1249 1003 950 919 992 1104 1170 1086 1005 789 867 1000", "pumpswap"],
+["9D1vMKCHxfQBju7bqTCMuYQTetGdkRZT4NZ3buHUpump", "SIR", "Self-Improving Replicator", 0.0004619, {"m5": -5.39, "h1": -6.69, "h6": -21.42, "h24": 5346}, 47407, 438363, "19 21 22 23 34 38 29 25 32 27 23 21 77 89 451 326 733 654 935 1300 962 1124 1266 1072 1010 919 779 1037 770 581 834 740 805 1172 1502 1384 1294 998 859 838 893 844 832 869 822 1348 1056 931 1000", "pumpswap"]];
+const EXPS=[['5 min',5*6e4],['1 hour',H],['4 hours',4*H],['24 hours',24*H]],SN=['At price','A bit out','Far out'];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let mode='',S=fresh(),C=[],solUsd=59.91,bnbUsd=463.84,lastOk=0,paused=false;
+const ui=Object.assign({c:BASE[0][0],pay:'SOL',side:'call',e:1,k:0,r:'h1',stake:'0.02',size:85,o:'mc',ca:'10',cf:'SOL',ct:'USDC'},load('solcino-ui')||{},window.claude?.hot?.data||{});
+window.claude?.hot?.snapshot?.(()=>ui);
+const cur=()=>C.find(c=>c.id===ui.c)||C[0];
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283185307*Math.random());
+const save=()=>{if(mode){if(mode==='sim')for(const c of C)S.coins[c.id]={px:c.px,t:c.t,h1:c.h1.slice(-200),h24:c.h24.slice(-200)};keep('solcino2-'+mode,S)}keep('solcino-ui',ui)};
+const push=(c,t)=>{c.ticks=[...(c.ticks||[]),[t,c.px]].slice(-5);const l=c.h1[c.h1.length-1];if(!l||t-l[0]>2e4)c.h1.push([t,c.px]);while(c.h1.length>2&&c.h1[0][0]<t-H)c.h1.shift();const m=c.h24[c.h24.length-1];if(!m||t-m[0]>6e5)c.h24.push([t,c.px]);while(c.h24.length>2&&c.h24[0][0]<t-24*H)c.h24.shift();c.t=t};
+const settlePx=(c,t)=>{const r=(c.ticks||[]).filter(x=>t-x[0]<45e3).slice(-3).map(x=>x[1]).sort((a,b)=>a-b);return r.length===3?r[1]:c.px};
+
+/* practice prices: a random walk at each coin's own volatility */
+const step=(c,t)=>{const s=sdev(c.vol,t-c.t);c.px*=Math.exp(s*gauss()-s*s/2);c.mc=c.px*c.mcp};
+function simTo(c,now){let hit=false;for(const p of S.pos.filter(p=>p.c===c.id&&p.exp<=now).sort((a,b)=>a.exp-b.exp)){if(p.exp>c.t){step(c,p.exp);push(c,p.exp)}const x=settlePx(c,p.exp);close(S,p,payoff(p,x),x,'ended');hit=true}if(now>c.t){step(c,now);push(c,now)}return hit}
+function startSim(){mode='sim';S=Object.assign(fresh(),load('solcino2-sim')||{});if(Array.isArray(S.coins))S.coins={};const now=Date.now();
+  C=BASE.map(([id,sym,name,px,chg,liq,mc,raw,dex])=>{const c={id,sym,name,px,chg,liq,mc,dex,mcp:mc/px,vol:volOf(chg,mc)},o=S.coins[id];
+    if(o&&o.px>0&&now-o.t<20*H){Object.assign(c,o);const gap=now-c.t;if(gap>6e4)for(let i=1;i<20;i++)simTo(c,c.t+gap/20)}
+    else{const a=raw.split(' ').map(Number),z=a[a.length-1];c.h24=a.map((v,i)=>[now-(a.length-1-i)*H/2,px*v/z]);
+      const m=60,w=[0];for(let i=1;i<=m;i++)w.push(w[i-1]+gauss());const s=sdev(c.vol,6e4)*.8,p0=c.h24[c.h24.length-3][1];
+      c.h1=w.map((v,i)=>{const f=i/m;return[now-H+i*6e4,p0*Math.pow(px/p0,f)*Math.exp(s*(v-f*w[m]))]});c.t=o?Math.min(now,o.t):now;if(c.t<now&&S.pos.some(p=>p.c===id)){c.px=o.px}}
+    simTo(c,now);if(!(o&&o.px>0&&now-o.t<20*H))for(const k of['h1','h24'])c[k]=c[k].map(([t,v])=>[t,v*c.px/px]);return c});
+  setInterval(()=>{const n=Date.now();let hit=false;for(const c of C)hit=simTo(c,n)||hit;after(hit)},2e3)}
+
+/* live data: Jupiter for prices every 5 seconds, DexScreener for market cap and liquidity, GeckoTerminal for charts and the trending list */
+const DX='https://api.dexscreener.com/',GT='https://api.geckoterminal.com/api/v2/networks/solana/pools/';
+const get=async u=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),9e3);try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const fill=(c,p)=>{if(!(Date.now()-c.fast<2e4))c.px=+p.priceUsd;c.dex=p.dexId;c.chg=p.priceChange||{};c.liq=p.liquidity?.usd||0;c.mc=p.marketCap||p.fdv||0;c.vol=volOf(c.chg,c.mc)};
+const mk=p=>{const c={id:p.baseToken.address,sym:String(p.baseToken.symbol).trim().slice(0,14),name:String(p.baseToken.name).trim().slice(0,40),pool:p.pairAddress,h1:[],h24:[],ticks:[]};fill(c,p);return c};
+const best=(ps,ids)=>ids.map(id=>ps.filter(p=>p.baseToken?.address===id&&+p.priceUsd>0).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0]).filter(Boolean).map(mk);
+async function lookup(ids){const out=[];for(let i=0;i<ids.length;i+=30){const part=ids.slice(i,i+30);out.push(...best(await get(DX+'tokens/v1/solana/'+part.join(',')),part))}return out}
+// coins trending right now that pass the graduation, market cap and liquidity rules
+async function trending(){const ids=new Set;for(const d of['1h','24h'])try{for(const p of(await get(GT.replace('pools/','trending_pools?duration='+d))).data)ids.add(p.relationships.base_token.data.id.replace('solana_',''))}catch{}if(!ids.size)for(const u of['token-boosts/top/v1','token-profiles/latest/v1'])try{for(const x of await get(DX+u))if(x.chainId==='solana')ids.add(x.tokenAddress)}catch{}for(const i of load('solcino2-hot')||[])ids.add(i);return ids.size?(await lookup([...ids])).filter(c=>!why(c)):[]}
+const remember=t=>keep('solcino2-hot',t.slice(0,20).map(c=>c.id));
+async function refresh(){try{const t=await trending();if(!t.length)return;remember(t);const used=new Set([ui.c,...S.pos.map(p=>p.c),...(S.added||[])]),old=C.map(c=>c.id).join();const keepC=C.filter(c=>used.has(c.id)||!why(c)),have=new Set(keepC.map(c=>c.id)),now=Date.now();for(const c of t)if(!have.has(c.id)){push(c,now);keepC.push(c)}
+  const must=keepC.filter(c=>used.has(c.id)),hot=new Set(t.map(c=>c.id)),rest=keepC.filter(c=>!used.has(c.id)).sort((a,b)=>hot.has(b.id)-hot.has(a.id));C=[...must,...rest].slice(0,Math.max(24,must.length));if(C.map(c=>c.id).join()!==old){chips();head()}}catch{}}
+async function findCoin(id){const ps=await get(DX+'token-pairs/v1/solana/'+encodeURIComponent(id));return best(ps,[id])[0]||null}
+async function candles(c,brief){if(c.got&&Date.now()-c.got<6e5)return;if(!brief)c.got=Date.now();try{for(const[k,agg,n]of brief?[['h1',1,60]]:[['h1',1,60],['h24',15,96]]){const j=await get(GT+c.pool+'/ohlcv/minute?aggregate='+agg+'&limit='+n+'&currency=usd&token=base'),from=Date.now()-(k==='h1'?H:24*H),L=j.data.attributes.ohlcv_list.map(x=>[x[0]*1e3,+x[4]]).filter(x=>x[0]>=from&&x[1]>0).reverse();if(L.length>1)c[k]=[...L,...c[k].filter(x=>x[0]>L[L.length-1][0])]}draw()}catch{c.got=Date.now()-54e4}}
+async function endPx(c,t){if(Date.now()-t<6e4)return settlePx(c,t);try{const j=await get(GT+c.pool+'/ohlcv/minute?aggregate=1&limit=1&before_timestamp='+Math.ceil(t/1e3)+'&currency=usd&token=base'),x=+j.data.attributes.ohlcv_list[0][4];if(x>0)return x}catch{}return c.px}
+const WSOL='So11111111111111111111111111111111111111112';
+async function stats(){try{const list=[];for(let i=0;i<C.length;i+=30)list.push(...((await get(DX+'latest/dex/pairs/solana/'+C.slice(i,i+30).map(c=>c.pool).join(','))).pairs||[]));const now=Date.now();
+  for(const c of C){const p=list.find(p=>p.pairAddress===c.pool);if(p&&+p.priceUsd>0){fill(c,p);if(!(now-c.fast<2e4)){c.seen=now;push(c,now)}}}if(list.length)lastOk=now}catch{}candles(cur());after(false)}
+let busy=false;
+async function poll(){if(busy)return;busy=true;let hit=false;
+  try{for(let i=0;i<C.length;i+=45){const j=await get('https://lite-api.jup.ag/price/v3?ids='+[WSOL,...C.slice(i,i+45).map(c=>c.id)].join(',')),now=Date.now();if(j[WSOL]?.usdPrice>0)solUsd=j[WSOL].usdPrice;
+    for(const c of C){const x=j[c.id]?.usdPrice;if(x>0){c.mc*=x/c.px;c.px=x;c.fast=now;push(c,now);lastOk=now}}}}catch{}
+  try{const now=Date.now();for(const p of S.pos.filter(p=>p.exp<=now)){const c=C.find(c=>c.id===p.c);if(!c)continue;const x=await endPx(c,p.exp);if(S.pos.includes(p)){close(S,p,payoff(p,x),x,'ended');hit=true}}}catch{}
+  busy=false;after(hit)}
+async function startLive(){const o=load('solcino2-live'),must=[...new Set([...(o?.added||[]),...(o?.pos||[]).map(p=>p.c)])];
+  const first=await lookup([...new Set([...must,...BASE.map(b=>b[0])])]),hot=await trending(),seen=new Set;C=[...first.filter(c=>must.includes(c.id)||!why(c)),...hot].filter(c=>!seen.has(c.id)&&seen.add(c.id)).slice(0,24);if(!C.length)throw Error('none');if(hot.length)remember(hot);
+  mode='live';S=Object.assign(fresh(),o||{});lastOk=Date.now();for(const c of C)push(c,lastOk);
+  const rates=async()=>{for(const[u,f]of[['solana/'+WSOL,x=>solUsd=x],['bsc/0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',x=>bnbUsd=x]])try{const x=+(await get(DX+'tokens/v1/'+u))[0]?.priceUsd;if(x>0)f(x)}catch{}purse()};rates();setInterval(rates,6e4);setInterval(poll,5e3);setInterval(stats,3e4);setInterval(refresh,3e5);poll()}
+
+/* drawing */
+let V=null,pts=[];
+function q(){const c=cur(),ms=EXPS[ui.e][1],K=strikeAt(ui.side,c.px,c.vol,ms,ui.k),st=parseFloat(String(ui.stake).replace(',','.'));return{c,ms,st,...quote(ui.side,c.px,K,c.vol,ms,st,S.vault,held(S)),K}}
+function ticket(){if(!C.length)return;const c=cur(),ms=EXPS[ui.e][1];V=q();
+  for(const b of document.querySelectorAll('#sides button'))b.setAttribute('aria-pressed',b.dataset.s===ui.side);
+  for(const b of document.querySelectorAll('#exps button'))b.setAttribute('aria-pressed',+b.dataset.e===ui.e);
+  for(const b of document.querySelectorAll('#strikes button')){const i=+b.dataset.k,K=strikeAt(ui.side,c.px,c.vol,ms,i);b.setAttribute('aria-pressed',i===ui.k);b.lastChild.textContent=i?pct((K/c.px-1)*100):'0%'}
+  const ok=!V.err;$('q1').textContent=ok?sol(V.max)+' ('+V.mult.toFixed(1)+'x)':'–';$('q2').textContent=ok?usd(V.even):'–';$('q3').textContent=ok?usd(V.full):'–';$('q4').textContent=V.st>0?sol(V.st):'–';
+  let m=V.err||'';const have=S[PURSE[ui.pay]],cost=V.st*rate().SOL/rate()[ui.pay];if(ok&&cost>have+1e-9)m='You have '+amt(have,ui.pay)+' of practice money and this costs '+amt(cost,ui.pay)+'.';const w=why(c);if(w)m=c.sym+' '+w+', so the vault won’t back it.';
+  for(const b of document.querySelectorAll('#pays button'))b.setAttribute('aria-pressed',b.dataset.p===ui.pay);$('cost').textContent=V.st>0?(ui.pay==='SOL'?'You have ':'Costs '+amt(cost,ui.pay)+', converted to SOL for you. You have ')+amt(have,ui.pay)+'.':'';if(paused)m='Prices are paused, so trading is off until they come back.';
+  $('buy').disabled=!!m;$('buy').textContent='Buy '+c.sym+' '+ui.side+(ok?' for '+V.st+' SOL':'');if(m){$('msg').textContent=m;$('msg').dataset.w=1}else if($('msg').dataset.w){$('msg').textContent='';delete $('msg').dataset.w}}
+const move=(c,k)=>{if(mode==='live'&&Number.isFinite(c.chg[k]))return c.chg[k];const o=c[k][0]?.[1];return o>0?(c.px/o-1)*100:0};
+function board(){const key={mc:c=>c.mc,liq:c=>c.liq,mv:c=>Math.abs(move(c,'h24'))}[ui.o]||(c=>c.mc);
+  for(const b of document.querySelectorAll('#sort button'))b.setAttribute('aria-pressed',b.dataset.o===ui.o);
+  $('board').innerHTML=[...C].sort((a,b)=>key(b)-key(a)).map(c=>'<div class="mrow" data-m="'+esc(c.id)+'"><span><b>'+esc(c.sym)+'</b><small>'+esc(c.name)+'</small></span><b class="n" data-f="px"></b><span class="n x" data-f="h1"></span><span class="n" data-f="h24"></span><span class="n x" data-f="mc"></span><span class="n x" data-f="liq"></span><svg class="x" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><button type="button" data-go="'+esc(c.id)+'" aria-label="Trade '+esc(c.sym)+'">Trade</button></div>').join('');tickB()}
+function tickB(){for(const row of $('board').children){const c=C.find(c=>c.id===row.dataset.m);if(!c)continue;const f=k=>row.querySelector('[data-f="'+k+'"]');row.classList.toggle('on',c.id===cur().id);row.setAttribute('role','group');row.setAttribute('aria-label',c.sym+', price '+usd(c.px)+', 1 hour '+pct(move(c,'h1'))+', 24 hours '+pct(move(c,'h24'))+', market cap '+short(c.mc)+', liquidity '+short(c.liq));
+  f('px').textContent=usd(c.px);f('mc').textContent=short(c.mc);f('liq').textContent=short(c.liq);for(const k of['h1','h24']){const m=move(c,k),e=f(k);e.textContent=pct(m);e.classList.toggle('gain',m>=0);e.classList.toggle('loss',m<0)}
+  const d=c.h1,l=row.querySelector('polyline');if(d.length>1&&d[d.length-1][0]-d[0][0]>6e5){const v=d.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),t0=d[0][0],dt=d[d.length-1][0]-t0||1;l.setAttribute('points',d.map(x=>((x[0]-t0)/dt*120).toFixed(1)+','+(hi>lo?37-(x[1]-lo)/(hi-lo)*34:20).toFixed(1)).join(' '));l.setAttribute('stroke',move(c,'h1')>=0?'#45cfff':'#ff86cf')}}}
+const rate=()=>({SOL:solUsd,USDC:1,BNB:bnbUsd}),amt=(x,k)=>(k==='USDC'?x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):x.toFixed(k==='SOL'?3:4))+' '+k;
+function purse(){if(!S)return;$('purse').innerHTML=Object.keys(PURSE).map(k=>'<li><span>'+k+'</span><b>'+amt(S[PURSE[k]],k).replace(' '+k,'')+'</b><small>about $'+(S[PURSE[k]]*rate()[k]).toLocaleString('en-US',{maximumFractionDigits:0})+'</small></li>').join('');$('who').textContent=S.who;conv()}
+function conv(){const a=parseFloat(ui.ca),f=ui.cf,g=ui.ct,R=rate();$('cout').textContent=a>0&&f!==g?'You get about '+amt(a*R[f]/R[g],g):'';$('crate').textContent=f===g?'Pick two different coins.':'1 '+f+' = '+amt(R[f]/R[g],g)+(mode==='live'?', live rate.':', Dec 31, 2026 rate.')}
+function head(){tickB();const c=cur();$('px').textContent=usd(c.px);$('cname').textContent=c.name+' ('+c.sym+')';$('cstat').textContent=pct(move(c,ui.r))+' in '+(ui.r==='h1'?'1 hour':'24 hours')+' · '+short(c.mc)+' market cap · '+short(c.liq)+' liquidity'+(mode==='sim'?' · simulated':'');
+  for(const b of document.querySelectorAll('#ranges button'))b.setAttribute('aria-pressed',b.dataset.r===ui.r);for(const b of document.querySelectorAll('#coins button'))b.setAttribute('aria-pressed',b.dataset.c===c.id);
+  $('bal').textContent=sol(S.bal);purse();const age=Date.now()-lastOk;paused=mode==='live'&&age>45e3;$('feed').className=mode==='live'&&!paused?'live':'';$('feedt').textContent=mode==='live'?(paused?'Prices paused, reconnecting':'Live prices'):'Simulated prices, starting from Dec 31, 2026';}
+function draw(){if(!C.length||!V)return;const el=$('chart'),W=el.clientWidth,h=el.clientHeight;if(!W||!h)return;const c=cur(),now=Date.now(),span=ui.r==='h1'?H:24*H,X0=W*(W<520?.62:.7),G=Math.max(W<520?76:84,usd(c.px).length*8+6),top=14,bot=h-26;
+  const d=[...c[ui.r].filter(x=>x[0]>=now-span-6e4),[now,c.px]];const ok=!V.err,lv=ok?[['Strike',V.K],['Break-even',V.even],['Full payout',V.full]]:[['Strike',V.K]];
+  let lo=Math.min(...d.map(x=>x[1]),V.K),hi=Math.max(...d.map(x=>x[1]),V.K);const r=hi-lo||hi*.01;if(ok){lo=Math.max(lo-r*1.6,Math.min(lo,V.full,V.even));hi=Math.min(hi+r*1.6,Math.max(hi,V.full,V.even))}const pad=(hi-lo)*.1||hi*.01;lo-=pad;hi+=pad;
+  const x=t=>Math.max(G,G+(X0-G)*(1-(now-t)/span)),y=p=>top+(bot-top)*(hi-p)/(hi-lo),cl=p=>Math.max(top,Math.min(bot,y(p)));pts=d.map(a=>[x(a[0]),y(a[1]),a]);
+  let s='<defs><linearGradient id="g" x1="0" x2="0" y1="'+(ui.side==='call'?1:0)+'" y2="'+(ui.side==='call'?0:1)+'"><stop stop-color="#b78aff" stop-opacity=".08"/><stop offset="1" stop-color="#b78aff" stop-opacity=".55"/></linearGradient></defs>';
+  for(let i=0;i<4;i++){const p=lo+(hi-lo)*(i+.5)/4,Y=y(p);s+='<line x1="'+G+'" x2="'+X0+'" y1="'+Y+'" y2="'+Y+'" stroke="#3a3068" stroke-opacity=".6"/><text x="0" y="'+(Y+4)+'" fill="#c6c2e2" font-size="13">'+usd(p)+'</text>'}
+  const up=ui.side==='call',yk=cl(V.K),yf=ok?cl(V.full):(up?top:bot);s+='<rect x="'+X0+'" width="'+(W-X0)+'" y="'+Math.min(yk,yf)+'" height="'+Math.abs(yk-yf)+'" fill="url(#g)"/>'+(up?'<rect x="'+X0+'" width="'+(W-X0)+'" y="'+top+'" height="'+Math.max(0,yf-top)+'" fill="#b78aff" fill-opacity=".55"/>':'<rect x="'+X0+'" width="'+(W-X0)+'" y="'+yf+'" height="'+Math.max(0,bot-yf)+'" fill="#b78aff" fill-opacity=".55"/>');
+  const L=lv.map(([n,p])=>({n,p,y:cl(p),Y:0})).sort((a,b)=>a.y-b.y);L.forEach((l,i)=>{l.Y=Math.max(l.y-6,top+12,i?L[i-1].Y+19:0)});for(let i=L.length-1;i>=0;i--)L[i].Y=Math.min(L[i].Y,(i<L.length-1?L[i+1].Y-19:bot-5));
+  for(const l of L)s+='<line x1="'+X0+'" x2="'+W+'" y1="'+l.y+'" y2="'+l.y+'" stroke="#fff" stroke-width="'+(l.n==='Strike'?2:1)+'"'+(l.n==='Break-even'?' stroke-dasharray="4 4"':'')+'/><text x="'+(W-6)+'" y="'+l.Y+'" text-anchor="end" fill="#fff" font-size="13" font-weight="600" stroke="#130f26" stroke-width="4" stroke-opacity=".75" paint-order="stroke">'+l.n+(W<520?'':' '+usd(l.p))+'</text>';
+  s+='<polyline fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/><line x1="'+X0+'" x2="'+X0+'" y1="'+top+'" y2="'+bot+'" stroke="#4f7dff"/><circle cx="'+X0+'" cy="'+y(c.px)+'" r="5" fill="#fff" stroke="#130f26" stroke-width="2"/>';
+  s+='<g fill="#c6c2e2" font-size="13"><text x="'+Math.min(G,X0-100)+'" y="'+(h-6)+'">'+(ui.r==='h1'?'1 hour ago':'24 hours ago')+'</text><text x="'+X0+'" y="'+(h-6)+'" text-anchor="middle">Now</text><text x="'+W+'" y="'+(h-6)+'" text-anchor="end">'+(W<420?EXPS[ui.e][0]:'Ends in '+EXPS[ui.e][0])+'</text></g><line id="cx" y1="'+top+'" y2="'+bot+'" stroke="#fff" stroke-opacity="0"/>';
+  el.innerHTML=s;el.setAttribute('aria-label',c.sym+' price chart. Now '+usd(c.px)+'. '+L.map(l=>l.n+' '+usd(l.p)).join(', ')+'.');if(hov!=null)tip(hov)}
+let hov=null;
+function tip(i){const t=$('tip'),l=$('cx');if(i==null||!pts.length){hov=null;t.style.display='none';if(l)l.setAttribute('stroke-opacity',0);return}hov=i=Math.max(0,Math.min(pts.length-1,i));const p=pts[i],el=$('chart');l.setAttribute('x1',p[0]);l.setAttribute('x2',p[0]);l.setAttribute('stroke-opacity',.6);const ago=Date.now()-p[2][0];t.innerHTML='<b></b><br><span></span>';t.firstChild.textContent=usd(p[2][1]);t.lastChild.textContent=ago<3e4?'Now':left(ago).replace(/ \d+s$/,'')+' ago';t.style.display='block';t.style.left=Math.min(el.offsetLeft+p[0]+12,el.offsetLeft+el.clientWidth-t.offsetWidth)+'px';t.style.top=Math.max(el.offsetTop,el.offsetTop+p[1]-54)+'px'}
+function trades(){const nm=p=>esc(p.sym)+' '+p.side,T=(h,r)=>'<table class="stack"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.map(c=>'<tr>'+c.map((x,i)=>'<td data-l="'+h[i]+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  $('open').innerHTML=S.pos.length?T(['Trade','Strike','Price now','Paid','Sell value now','Most back','Ends in','Sell'],S.pos.map(p=>['<b>'+nm(p)+'</b>',usd(p.K),'<span data-pn="'+p.id+'"></span>',sol(p.stake),'<b data-pw="'+p.id+'"></b>',sol(p.max),'<span data-pe="'+p.id+'"></span>','<button type="button" data-sell="'+p.id+'"></button>'])):'<div class="empty">No open trades. Pick a coin above, call it up or down, and it shows here with what it’s worth now and a sell button.</div>';
+  $('done').innerHTML=S.done.length?'<h3>Finished</h3>'+T(['Trade','Strike','Finished at','Paid','Got back','Result'],S.done.slice(0,12).map(p=>[nm(p)+(p.how==='sold'?' (sold)':''),usd(p.K),usd(p.px),sol(p.stake),sol(p.got),'<b>'+(p.got>=p.stake?'+':'−')+sol(Math.abs(p.got-p.stake))+'</b>'])):'';tickT()}
+const bid=(p,c)=>Math.min(p.max,worth(p,c.px,Date.now()))*(1-CUT);
+function tickT(){for(const p of S.pos){const c=C.find(c=>c.id===p.c),f=k=>document.querySelector('[data-'+k+'="'+p.id+'"]');if(!f('pw'))continue;if(!c){f('pn').textContent='No price right now';f('pw').textContent='–';f('pe').textContent='Waiting for a price';const s=f('sell');s.textContent='Sell';s.disabled=true;continue}const b=bid(p,c),z=p.exp-Date.now();f('pn').textContent=usd(c.px);f('pw').textContent=sol(b)+' ('+pct((b/p.stake-1)*100)+')';f('pe').textContent=z>0?left(z):'Settling';const s=f('sell');s.textContent='Sell for '+sol(b);s.disabled=paused||z<=0}}
+function vault(){const h=held(S),v=S.vault;$('vbig').textContent=v.toFixed(2);$('vsub').textContent='practice SOL in the casino vault, not real money. The same amount of real SOL would be about $'+(v*solUsd).toFixed(0)+'. It opened with 25, and only payouts and the monthly draw can leave it.';
+  $('b1').style.width=100*h/v+'%';$('b2').style.width=100*(1-h/v)+'%';$('heldv').textContent=sol(h);$('freev').textContent=sol(v-h);
+  $('log').innerHTML=S.log.slice(0,6).map(l=>'<li><span>'+esc(l.x)+'</span><b>'+(l.a<0?'−':'+')+sol(Math.abs(l.a))+'</b></li>').join('');
+  const at=TIERS.filter(t=>v>=t[0]-1e-9).length-1;$('lad').innerHTML=TIERS.map(([a,m],i)=>'<div class="'+(i===at?'now':'')+'"><span>'+a+'+ SOL</span><span class="b"><i style="width:'+a/100*44+'%"></i>'+perTrade(a)+' SOL or more, up to '+m+'x</span></div>').join('')}
+function drawUi(){const f=field(S.pl.m),E=entrants(f,S.pl),n=E.in.length,d=S.draws[0],nx=new Date();const end=Date.UTC(nx.getUTCFullYear(),nx.getUTCMonth()+1,1),days=Math.ceil((end-Date.now())/864e5);
+  $('prize').textContent=S.vault.toFixed(2)+' SOL';$('when').textContent='The practice prize right now. Next draw in '+days+(days===1?' day':' days')+', at midnight UTC on the 1st. If this page is closed then, it runs when you come back.';
+  const top=E.top.some(x=>x.you),inn=E.in.some(x=>x.you),res=sol(Math.abs(S.pl.v));$('me').textContent=!S.pl.n?'You haven’t finished a trade this month, so you’re not in the draw yet.':inn?'You’re down '+res+' this month, so you’re in the draw with a 1 in '+n+' chance.':top?'You’re in the top 100 this month, so you’re not in the draw.':'You’re not down this month, so you’re not in the draw.';
+  const g=(t,l,c)=>l.length?'<section class="grp '+c+'"><h3>'+t+'</h3><div>'+l.map(x=>'<i class="'+(x.you?'me':'')+(d&&d.m===S.pl.m&&(x.you?d.you:!d.you&&d.n===x.n)?' w':'')+'" title="'+(x.you?'You':'Sample trader '+x.n)+': '+(x.v<0?'−':'+')+sol(Math.abs(x.v))+'"></i>').join('')+'</div></section>':'';
+  $('field').innerHTML=g('Top 100 traders, not in the draw',E.top,'')+g('Up or even, but outside the top 100: '+E.out.length,E.out,'')+g('Down this month: '+n+' in the draw',E.in,'in')+'<p class="sm">250 sample traders'+(S.pl.n?', plus you in white':'')+'. Each square is one trader, best result first.</p>';
+  $('won').textContent=d?(d.you?'You won '+sol(d.amt,2)+' of practice SOL.':'Sample trader '+d.n+' won '+sol(d.amt,2)+' of practice SOL while '+sol(Math.abs(d.v))+' down.')+' That was a 1 in '+d.of+' chance. The team refilled the vault to '+sol(d.amt,2)+'.':''}
+function rollMonth(){const m=month(Date.now());if(S.pl.m===m)return false;runDraw(S,field(S.pl.m),Math.random());S.pl={m,v:0,n:0};return true}
+function sizeUi(){const z=Math.pow(10,ui.size/50),v=z<10?Math.round(z*10)/10:Math.round(z),st=.1;$('sv').textContent=v+' SOL';$('size').setAttribute('aria-valuetext',v+' SOL');$('what').textContent='One trade could be paid up to '+sol(perTrade(v),2)+', and up to '+tier(v)+' times what you paid. A winning 0.1 SOL trade could return '+sol(Math.min(perTrade(v),st*tier(v)),2)+' at most.'}
+function after(hit){hit=rollMonth()||hit;head();ticket();draw();if(hit){trades();vault();drawUi()}else tickT();if(hit||Math.random()<.15)save()}
+function all(){chips();head();ticket();head();draw();trades();vault();drawUi();sizeUi();$('src').textContent=mode==='live'?'Prices from Jupiter, DexScreener and GeckoTerminal.':'Prices here are simulated from real Dec 31, 2026 levels.'}
+function chips(){board();$('coins').innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c.id)+'">'+esc(c.sym)+'</button>').join('')}
+
+/* controls */
+$('exps').innerHTML=EXPS.map((e,i)=>'<button type="button" id="e'+i+'" data-e="'+i+'">'+e[0].replace(' hours','h').replace('1 hour','1h').replace(' min','m')+'</button>').join('');
+$('strikes').innerHTML=SN.map((n,i)=>'<button type="button" id="k'+i+'" data-k="'+i+'">'+n+'<span></span></button>').join('');
+$('stake').value=ui.stake;$('size').value=ui.size;
+const redo=()=>{if(!C.length)return save();head();ticket();draw();save()};
+$('coins').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui.c=b.dataset.c;tip(null);if(mode==='live')candles(cur());redo()};
+$('pays').onclick=e=>{const b=e.target.closest('button');if(b){ui.pay=b.dataset.p;redo()}};
+for(const[i,k]of[['camt','ca'],['cfrom','cf'],['cto','ct']]){$(i).value=ui[k];$(i).oninput=e=>{ui[k]=e.target.value;$('cmsg').textContent='';if(C.length)conv();save()}}
+$('cash').onsubmit=e=>{e.preventDefault();if(!C.length)return;const a=parseFloat(ui.ca),z=convert(S,ui.cf,ui.ct,a,rate());$('cmsg').textContent=z.err||'Converted '+amt(a,ui.cf)+' to '+amt(z.out,ui.ct)+'.';redo()};
+$('sort').onclick=e=>{const b=e.target.closest('button');if(b){ui.o=b.dataset.o;board();save()}};
+$('board').onclick=e=>{const id=e.target.dataset.go;if(!id)return;ui.c=id;tip(null);if(mode==='live')candles(cur());redo();$('trade').scrollIntoView()};
+$('ranges').onclick=e=>{const b=e.target.closest('button');if(b){ui.r=b.dataset.r;tip(null);redo()}};
+$('sides').onclick=e=>{const b=e.target.closest('button');if(b){ui.side=b.dataset.s;redo()}};
+$('exps').onclick=e=>{const b=e.target.closest('button');if(b){ui.e=+b.dataset.e;redo()}};
+$('strikes').onclick=e=>{const b=e.target.closest('button');if(b){ui.k=+b.dataset.k;redo()}};
+$('stake').oninput=e=>{ui.stake=e.target.value;redo()};
+document.querySelector('.amt').onclick=e=>{const a=e.target.dataset.a;if(!a||!V)return;ui.stake=a==='max'?String(Math.floor(Math.min(V.L.maxStake,S[PURSE[ui.pay]]*rate()[ui.pay]/rate().SOL)*1e3)/1e3):a;$('stake').value=ui.stake;redo()};
+$('ticket').onsubmit=e=>{e.preventDefault();if(!C.length)return;head();ticket();if($('buy').disabled)return;if(ui.pay!=='SOL'){const z=convert(S,ui.pay,'SOL',Math.min(S[PURSE[ui.pay]],V.st*rate().SOL/rate()[ui.pay]),rate());if(z.err){$('msg').textContent=z.err;return}S.bal=Math.max(S.bal,V.st)}const p=buy(S,V.c,ui.side,V,V.st,Date.now(),V.ms);trades();vault();drawUi();redo();$('msg').textContent='Bought. '+p.sym+' '+p.side+' ends in '+EXPS[ui.e][0]+'. It’s under Your trades.'};
+$('open').onclick=e=>{const id=+e.target.dataset.sell;if(!id)return;const p=S.pos.find(p=>p.id===id),c=p&&C.find(c=>c.id===p.c);if(!c||paused||p.exp<=Date.now())return;close(S,p,bid(p,c),c.px,'sold');trades();vault();drawUi();redo()};
+let arm=0;$('reset').onclick=()=>{if(!C.length)return;if(Date.now()-arm<4e3){arm=0;const k=S.coins;S=fresh();S.coins=k;$('reset').textContent='New demo account';all();save()}else{arm=Date.now();$('reset').textContent='Tap again to start a new account';setTimeout(()=>{$('reset').textContent='New demo account'},4e3)}};
+$('run').onclick=()=>{if(!C.length)return;runDraw(S,field(S.pl.m),Math.random());vault();drawUi();redo()};
+$('size').oninput=e=>{ui.size=+e.target.value;sizeUi();save()};
+$('add').onsubmit=async e=>{e.preventDefault();const id=$('ca').value.trim(),m=x=>$('addmsg').textContent=x;if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(id))return m('That isn’t a Solana contract address.');if(C.some(c=>c.id===id)){ui.c=id;redo();return m('That coin is already here.')}if(mode!=='live')return m('Adding a coin needs live prices, and this page can’t reach them from here.');m('Looking it up…');try{const c=await findCoin(id);if(!c)return m('No trading pool found for that address.');const w=why(c);if(w)return m(c.sym+' '+w+', so the vault won’t back it.');push(c,Date.now());C.push(c);(S.added||=[]).push(id);ui.c=id;$('ca').value='';m('Added '+c.sym+'.');chips();candles(c);redo()}catch{m('Couldn’t reach the price service. Try again in a minute.')}};
+const ch=$('chart');ch.onpointermove=e=>{const x=e.clientX-ch.getBoundingClientRect().left;let b=0;pts.forEach((p,i)=>{if(Math.abs(p[0]-x)<Math.abs(pts[b][0]-x))b=i});tip(b)};ch.onpointerleave=()=>tip(null);ch.onblur=()=>tip(null);
+ch.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();tip((hov??pts.length-1)+d)}};
+const ro=new ResizeObserver(draw);ro.observe(ch);
+addEventListener('pagehide',save);
+(async()=>{try{await startLive()}catch{startSim()}if(!C.some(c=>c.id===ui.c))ui.c=C[0].id;all();if(mode==='live'){candles(cur());C.filter(c=>c!==cur()).slice(0,6).forEach((c,i)=>setTimeout(()=>candles(c,true),(i+1)*6e3))}save();setInterval(()=>{tickT()},1e3)})();
+}
+</script>
+</body>
+</html>
